@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Spin Arcade</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#10152e,#25205a);
+  color: white;
+}
+
+.game {
+  width: 92%;
+  max-width: 420px;
+  padding: 25px;
+  text-align: center;
+  background: #191d3e;
+  border: 2px solid #8874ff;
+  border-radius: 22px;
+  box-shadow: 0 0 35px #7254ff55;
+}
+
+h1 {
+  color: #ffd65a;
+  margin-top: 5px;
+}
+
+.subtitle { color: #b9b8dc; }
+
+.score {
+  background: #292e59;
+  padding: 13px;
+  border-radius: 12px;
+  margin: 20px 0;
+  font-size: 19px;
+}
+
+.reels {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  padding: 18px 10px;
+  background: #10142d;
+  border-radius: 15px;
+  border: 2px solid #ffd65a;
+}
+
+.reel {
+  width: 90px;
+  height: 100px;
+  background: white;
+  color: #17172d;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+}
+
+button {
+  margin-top: 22px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg,#ffca45,#ff8c35);
+  color: #24152b;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#message {
+  min-height: 28px;
+  margin-top: 20px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+footer {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #999bbd;
+}
+</style>
+</head>
+<body>
+
+<div class="game">
+  <h1>✨ LUCKY SPIN ✨</h1>
+  <p class="subtitle">Game Putar Simbol Arcade</p>
+
+  <div class="score">
+    Skor: <span id="score">0</span>
+  </div>
+
+  <div class="reels">
+    <div class="reel" id="r1">🍒</div>
+    <div class="reel" id="r2">🍋</div>
+    <div class="reel" id="r3">🍇</div>
+  </div>
+
+  <button id="spin" onclick="spin()">PUTAR SIMBOL</button>
+
+  <div id="message">Ayo kumpulkan skor!</div>
+
+  <footer>
+    Game arcade gratis • Tanpa taruhan dan uang asli
+  </footer>
+</div>
+
+<script>
+const symbols = ["🍒","🍋","🍇","🍉","⭐","💎","🍊"];
+let score = 0;
+let spinning = false;
+
+function spin() {
+  if (spinning) return;
+
+  spinning = true;
+  const button = document.getElementById("spin");
+  const reels = [
+    document.getElementById("r1"),
+    document.getElementById("r2"),
+    document.getElementById("r3")
+  ];
+
+  const message = document.getElementById("message");
+
+  button.disabled = true;
+  message.textContent = "Simbol sedang berputar...";
+
+  let count = 0;
+
+  const animation = setInterval(() => {
+    reels.forEach(reel => {
+      reel.textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+    });
+
+    count++;
+
+    if (count >= 15) {
+      clearInterval(animation);
+
+      const result = reels.map(() =>
+        symbols[Math.floor(Math.random() * symbols.length)]
+      );
+
+      reels.forEach((reel, i) => {
+        reel.textContent = result[i];
+      });
+
+      if (result[0] === result[1] &&
+          result[1] === result[2]) {
+        score += 100;
+        message.textContent = "🎉 KEREN! TIGA SIMBOL SAMA!";
+      } else if (
+        result[0] === result[1] ||
+        result[1] === result[2] ||
+        result[0] === result[2]
+      ) {
+        score += 25;
+        message.textContent = "✨ DUA SIMBOL COCOK! +25";
+      } else {
+        message.textContent = "Coba lagi! Semangat!";
+      }
+
+      document.getElementById("score").textContent = score;
+
+      button.disabled = false;
+      spinning = false;
+    }
+  }, 100);
+}
+</script>
+
+</body>
+</html>
